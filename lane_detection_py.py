@@ -73,10 +73,38 @@ def average_slope_intercept(img, lines):
     return averaged_lines
 
 # Set up video capture and output writer
-cap = cv2.VideoCapture('solidWhiteRight.mp4')
+import sys
+import os
+
+# Get input video from command line argument or use default
+if len(sys.argv) > 1:
+    input_video = sys.argv[1]
+else:
+    input_video = 'solidWhiteRight.mp4'
+
+# Check if input video exists
+if not os.path.exists(input_video):
+    print(f"❌ Error: Input video '{input_video}' not found!")
+    print("Available video files:")
+    for file in os.listdir('.'):
+        if file.endswith('.mp4'):
+            print(f"  - {file}")
+    sys.exit(1)
+
+print(f"🎥 Processing video: {input_video}")
+cap = cv2.VideoCapture(input_video)
+
+# Check if video opened successfully
+if not cap.isOpened():
+    print(f"❌ Error: Could not open video '{input_video}'")
+    sys.exit(1)
+
+# Generate output filename based on input
+input_name = os.path.splitext(input_video)[0]
+output_video = f"{input_name}_lane_detected.mp4"
 
 fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-out = cv2.VideoWriter('lane_detected_output.mp4', fourcc, 20.0,
+out = cv2.VideoWriter(output_video, fourcc, 20.0,
                       (int(cap.get(3)), int(cap.get(4))))
 
 while cap.isOpened():
@@ -100,4 +128,4 @@ while cap.isOpened():
 cap.release()
 out.release()
 cv2.destroyAllWindows()
-print("✅ Processing complete. Output video saved as lane_detected_output.mp4")
+print(f"✅ Processing complete. Output video saved as {output_video}")
